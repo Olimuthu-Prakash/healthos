@@ -1,5 +1,4 @@
-
-name: Deploy HealthOS
+﻿name: Deploy HealthOS
 
 on:
   push:
@@ -35,13 +34,11 @@ jobs:
       - name: Run tests
         run: npm run test:parser
 
-
       - name: Build HealthOS
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
