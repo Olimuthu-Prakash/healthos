@@ -76,13 +76,16 @@ export async function refreshAuthSession(session) {
   return refreshed
 }
 
+
 export function startOAuth(provider) {
   const config = getSupabaseConfig()
   if (!config) throw new Error('Configure Supabase before using external sign-in.')
-  const redirectTo = window.location.origin
+
+  const redirectTo = new URL(import.meta.env.BASE_URL, window.location.origin).toString()
   const url = `${config.url}/auth/v1/authorize?provider=${encodeURIComponent(provider)}&redirect_to=${encodeURIComponent(redirectTo)}`
   window.location.assign(url)
 }
+
 
 export async function consumeOAuthCallback() {
   const hash = window.location.hash
