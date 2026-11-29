@@ -47,25 +47,52 @@ function toSession(result, provider = 'Email and password') {
   }
 }
 
-export async function signUpWithEmail({ name, email, password }) {
-  const result = await authRequest('signup', {
-    email: email.trim().toLowerCase(), password,
-    data: { full_name: name.trim() },
-  })
-  const session = toSession(result)
-  if (session) persistSession(session)
-  return { session, needsEmailConfirmation: !session, user: result.user || (result.id ? result : null) }
-}
 
 export async function signInWithEmail({ email, password }) {
   const result = await authRequest('token?grant_type=password', {
-    email: email.trim().toLowerCase(), password,
+    email: email.trim().toLowerCase(),
+    password,
   })
-  const session = toSession(result)
-  if (!session) throw new Error('The sign-in service did not return a valid session.')
+
+  const session = toSession(result, 'Email and password')
+
+  if (!session) {
+    throw new Error('The authentication service did not return a valid session.')
+  }
+
   persistSession(session)
   return session
 }
+
+
+export async function signUpWithEmail({ name, email, password }) {
+  const redirectTo = new URL(
+    import.meta.env.BASE_URL,
+    window.location.origin
+  ).toString()
+
+  const result = await authRequest(
+    `signup?redirect_to=${encodeURIComponent(redirectTo)}`,
+    {
+      email: email.trim().toLowerCase(),
+      password,
+      data: { full_name: name.trim() },
+    }
+  )
+
+  const session = toSession(result)
+
+  if (session) persistSession(session)
+
+  return {
+    session,
+    needsEmailConfirmation: !session,
+    user: result.user || (result.id ? result : null),
+  }
+}
+
+
+
 
 export async function refreshAuthSession(session) {
   if (!session?.refresh_token || session.demo) throw new Error('This session cannot be refreshed.')
