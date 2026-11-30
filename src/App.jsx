@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { answerFromMemory, interpretMessage } from './services/aiService'
 import { addDays, dateOnly, daysUntil, formatDate, formatShortDate, getDateLocale, setDateLocale } from './services/dateService'
-import { clearData, createInitialData, loadData, saveData, setStorageScope, mergeSampleHistory, restoreSampleHistory } from './services/storageService'
+import { clearData, createInitialData, loadData, saveData, setStorageScope, restoreSampleHistory } from './services/storageService'
 import { listen, speak, stopSpeaking, insertTranscriptAtSelection } from './services/voiceService'
 import { localizeAssistantText, observeTranslations, supportedLanguages } from './services/i18n'
 import { getSpecialistSuggestions } from './services/specialistService'
@@ -197,7 +197,32 @@ function AuthGate({ onContinue, onDemo }) {
     setError(''); setNotice('')
     try { startOAuth(provider) } catch (err) { setError(err.message || 'External sign-in could not start.') }
   }
-  return <main className="auth-screen"><div className="auth-glow auth-glow-one"/><div className="auth-glow auth-glow-two"/><section className="auth-card"><div className="auth-brand"><div className="brand-mark"><HeartPulse size={24}/></div><div><strong>health<span>OS</span></strong><small>YOUR FAMILY HEALTH MEMORY</small></div></div><div className="auth-eyebrow">A calmer way to care together</div><h1>{mode === 'login' ? 'Welcome back' : 'Create your HealthOS account'}</h1><p className="auth-subtitle">Keep your family's health information together, in one accessible place.</p><div className="auth-tabs"><button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError(''); setNotice('') }}>Log in</button><button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setError(''); setNotice('') }}>Sign up</button></div><form className="auth-form" onSubmit={submit}>{mode === 'signup' && <label>Your name<VoiceTextField autoComplete="name" value={name} onChange={setName} language="en-IN" placeholder="Enter your name" /></label>}<label>Email address<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="you@gmail.com / yahoo.com / outlook.com"/></label><label>HealthOS password<input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={8} value={password} onChange={event => setPassword(event.target.value)} placeholder="At least 8 characters"/></label>{error && <div className="auth-error" role="alert">{error}</div>}{notice && <div className="auth-notice" role="status">{notice}</div>}<button className="button primary auth-submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Log in to HealthOS' : 'Create account'} <ArrowRight size={16}/></button></form><p className="auth-provider-note">Use your existing Gmail, Yahoo or Outlook email address. Create a separate HealthOS password; never enter your email-provider password here. Yahoo addresses work with email/password verification.</p>{configured && <><div className="auth-divider"><span>or use secure provider sign-in</span></div><div className="auth-oauth-row"><button className="google-demo-button" type="button" onClick={() => oauth('google')}><span className="google-g">G</span> Google</button><button className="google-demo-button" type="button" onClick={() => oauth('azure')}><span className="oauth-letter">M</span> Microsoft</button></div></>}<div className="auth-disclaimer">{configured ? 'Secure email authentication is enabled. Family data is separated by authenticated account and synced to your configured private database.' : 'Local demo mode is available now. Configure Supabase to enable verified accounts and private cloud sync.'}</div><div className="auth-privacy"><ShieldCheck size={15}/> Family records are stored separately for each signed-in owner.</div>{!configured && <button className="demo-local-button" type="button" onClick={() => onDemo({ name: name.trim() || email.trim().split('@')[0] || 'Demo owner', email: email.trim() || 'demo@healthos.local', provider: 'Local demo', demo: true })}>Continue with local demo (no real account)</button>}</section><footer className="auth-footer">HealthOS · Your Health. Your Memory. Your Voice.</footer></main>
+  return <main className="auth-screen"><div className="auth-glow auth-glow-one"/><div className="auth-glow auth-glow-two"/><section className="auth-card"><div className="auth-brand"><div className="brand-mark"><HeartPulse size={24}/></div><div><strong>health<span>OS</span></strong><small>YOUR FAMILY HEALTH MEMORY</small></div></div><div className="auth-eyebrow">A calmer way to care together</div><h1>{mode === 'login' ? 'Welcome back' : 'Create your HealthOS account'}</h1><p className="auth-subtitle">Keep your family's health information together, in one accessible place.</p><div className="auth-tabs"><button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError(''); setNotice('') }}>Log in</button><button type="button" className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setError(''); setNotice('') }}>Sign up</button></div><form className="auth-form" onSubmit={submit}>{mode === 'signup' && <label>Your name<VoiceTextField autoComplete="name" value={name} onChange={setName} language="en-IN" placeholder="Enter your name" /></label>}<label>Email address<input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="you@gmail.com / yahoo.com / outlook.com"/></label><label>HealthOS password<input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={8} value={password} onChange={event => setPassword(event.target.value)} placeholder="At least 8 characters"/></label>{error && <div className="auth-error" role="alert">{error}</div>}{notice && <div className="auth-notice" role="status">{notice}</div>}<button className="button primary auth-submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Log in to HealthOS' : 'Create account'} <ArrowRight size={16}/></button></form><p className="auth-provider-note">Use your existing Gmail, Yahoo or Outlook email address. Create a separate HealthOS password; never enter your email-provider password here. Yahoo addresses work with email/password verification.</p>{configured && <>
+  <div className="auth-divider">
+    <span>or continue with Google</span>
+  </div>
+
+  <div className="auth-oauth-row">
+    <button
+      className="google-demo-button"
+      type="button"
+      onClick={() => oauth('google')}
+    >
+      <span className="google-g">G</span> Google
+    </button>
+  </div>
+</>}<div className="auth-disclaimer">{configured ? 'Secure email authentication is enabled. Family data is separated by authenticated account and synced to your configured private database.' : 'Local demo mode is available now. Configure Supabase to enable verified accounts and private cloud sync.'}</div><div className="auth-privacy"><ShieldCheck size={15}/> Family records are stored separately for each signed-in owner.</div><button
+  className="demo-local-button"
+  type="button"
+  onClick={() => onDemo({
+    name: name.trim() || email.trim().split('@')[0] || 'Demo owner',
+    email: email.trim() || 'demo@healthos.local',
+    provider: 'Local demo',
+    demo: true
+  })}
+>
+  Continue with Demo
+</button></section><footer className="auth-footer">HealthOS · Your Health. Your Memory. Your Voice.</footer></main>
 }
 function App() {
   const [authSession, setAuthSession] = useState(() => getStoredAuthSession() || (() => { try { return JSON.parse(localStorage.getItem('healthos-demo-session') || 'null') } catch { return null } })())
@@ -206,7 +231,7 @@ function App() {
     let demo = null
     try { demo = JSON.parse(localStorage.getItem('healthos-demo-session') || 'null') } catch { demo = null }
     setStorageScope(session?.user?.id || (demo?.email ? `demo-${demo.email.toLowerCase()}` : 'demo'))
-    return loadData(createInitialData())
+    return loadData(!session && demo?.demo ? createInitialData() : emptyData)
   })
   const [cloudReady, setCloudReady] = useState(() => !getStoredAuthSession()?.access_token)
   const [syncStatus, setSyncStatus] = useState('')
@@ -253,11 +278,13 @@ function App() {
     loadCloudData(authSession).then(remote => {
       if (cancelled) return
       if (remote) {
-        const hydrated = mergeSampleHistory({ ...remote, doctorNotes: Array.isArray(remote.doctorNotes) ? remote.doctorNotes : [] }, createInitialData())
-        setData(hydrated)
+        const hydrated = {
+          ...remote,
+          doctorNotes: Array.isArray(remote.doctorNotes) ? remote.doctorNotes : []
+  }
         saveData(hydrated)
       } else {
-        const local = loadData(createInitialData())
+        const local = loadData(emptyData)
         setData(local)
         return saveCloudData(authSession, local)
       }
@@ -283,7 +310,11 @@ function App() {
   }, [language])
   useEffect(() => {
     let active = true
-    consumeOAuthCallback().then(session => { if (active && session) setAuthSession(session) }).catch(error => { if (active) setToast(error.message || 'Could not complete external sign-in') })
+    consumeOAuthCallback().then(session => {
+  if (active && session) completeAuth(session)
+}).catch(error => {
+  if (active) setToast(error.message || 'Could not complete external sign-in')
+})
     return () => { active = false }
   }, [])
   useEffect(() => {
@@ -872,18 +903,53 @@ function App() {
         <div className="settings-section"><div className="settings-icon"><ShieldCheck size={19} /></div><div className="settings-copy"><h3>Account and data privacy</h3><p>{authSession?.demo ? 'You are using a local demo account. Data is separated by the email typed for this browser profile, but it is not a verified online account.' : 'Your account is authenticated. If Supabase cloud sync is configured, records are stored in a user-specific row protected by row-level security.'} Local browser storage is not encrypted medical storage.</p><span className="settings-status"><CheckCircle2 size={14} /> {syncStatus || (authSession?.demo ? 'Local demo storage' : 'Account session active')}</span></div></div>
       </section>
       <section className="panel backup-panel"><div className="settings-section"><div className="settings-icon"><Download size={19}/></div><div className="settings-copy"><h3>Backup and restore</h3><p>Download a JSON backup containing profiles, allergies, vaccinations, visits, reminders, reports and doctor notes. Keep it somewhere private. Importing replaces the current account's HealthOS data.</p></div></div><div className="backup-actions"><button className="button secondary" onClick={exportBackup}><Download size={15}/> Download backup</button><button className="button primary" onClick={() => backupInputRef.current?.click()}><UploadCloud size={15}/> Restore backup</button><input ref={backupInputRef} hidden type="file" accept=".json,application/json" onChange={importBackup}/></div></section>
-      <section className="panel settings-actions"><div><h3>Sample family history</h3><p>Add the 14 fictional Amma and Appa visit records, restore their condition checkboxes, and preserve any records you have already saved.</p></div><div className="backup-actions"><button className="button secondary" onClick={restoreFictionalSampleHistory}><Download size={15} /> Restore sample records</button><button className="button secondary" onClick={resetDemo}><RotateCcw size={15} /> Reset demo</button></div></section>
+      {authSession?.demo && (
+  <section className="panel settings-actions">
+    <div>
+      <h3>Sample family history</h3>
+      <p>
+        Add the fictional Amma and Appa visit records,
+        restore their condition checkboxes, and preserve
+        existing demo records.
+      </p>
+    </div>
+
+    <div className="backup-actions">
+      <button
+        className="button secondary"
+        onClick={restoreFictionalSampleHistory}
+      >
+        <Download size={15} />
+        Restore sample records
+      </button>
+
+      <button
+        className="button secondary"
+        onClick={resetDemo}
+      >
+        <RotateCcw size={15} />
+        Reset demo
+      </button>
+    </div>
+  </section>
+)}
       <section className="danger-zone"><div><strong>Delete all my data</strong><p>Remove HealthOS profiles, visits, reminders, reports, vaccination records and doctor notes from this account.</p></div><button className="button danger" onClick={deleteAllData}><Trash2 size={15} /> Delete all data</button></section>
       <div className="version-note">HealthOS prototype · Family data is user-entered · Not for medical decision-making</div>
     </>
   }
 
-  function completeAuth(session) {
-    localStorage.removeItem('healthos-demo-session')
-    setStorageScope(session.user.id)
-    setCloudReady(false)
-    setAuthSession(session)
-  }
+ function completeAuth(session) {
+  localStorage.removeItem('healthos-demo-session')
+
+  // Switch to this authenticated user's own storage.
+  setStorageScope(session.user.id)
+
+  // Load only this user's local data, or an empty workspace.
+  setData(loadData(emptyData))
+
+  setCloudReady(false)
+  setAuthSession(session)
+}
   function completeDemoLogin(user) {
     const email = String(user.email || 'demo@healthos.local').trim().toLowerCase()
     const session = { ...user, email, demo: true, user: { id: `demo:${email}`, email }, name: user.name || email.split('@')[0] }

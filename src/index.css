@@ -85,3 +85,16 @@
 .specialist-panel .voice-field-control>textarea{padding-right:48px!important}
 .data-editor-modal .voice-field-control>textarea{min-height:80px}
 @keyframes voiceMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(20,122,98,.15)}50%{box-shadow:0 0 0 5px rgba(20,122,98,.09)}}
+/* Make Google login button full width */
+.auth-oauth-row {
+  display: flex;
+  width: 100%;
+}
+
+.auth-oauth-row .google-demo-button {
+  display: flex;
+  width: 100%;
+  flex: 1 1 100%;
+  justify-content: center;
+  box-sizing: border-box;
+}

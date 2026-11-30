@@ -229,30 +229,79 @@ export function normaliseDataShape(parsed, fallback) {
   }
 }
 
+
 export function loadData(fallback) {
+  const isDemoScope =
+    activeStorageScope === 'demo' ||
+    activeStorageScope.startsWith('demo-')
+
   try {
     const saved = localStorage.getItem(getStorageKey())
+
     if (!saved) {
-      const legacy = (activeStorageScope === 'demo' || activeStorageScope.startsWith('demo-')) ? localStorage.getItem(STORAGE_PREFIX) : null
+      const legacy = isDemoScope
+        ? localStorage.getItem(STORAGE_PREFIX)
+        : null
+
       if (legacy) {
-        const migrated = mergeSampleHistory(JSON.parse(legacy), fallback)
-        localStorage.setItem(getStorageKey(), JSON.stringify(migrated))
+        const migrated = mergeSampleHistory(
+          JSON.parse(legacy),
+          createInitialData(),
+          { force: true, addMissingProfiles: true }
+        )
+
+        localStorage.setItem(
+          getStorageKey(),
+          JSON.stringify(migrated)
+        )
+
         localStorage.removeItem(STORAGE_PREFIX)
         return migrated
       }
+
+      if (isDemoScope) {
+        const demoData = mergeSampleHistory(
+          fallback,
+          createInitialData(),
+          { force: true, addMissingProfiles: true }
+        )
+
+        return demoData
+      }
+
       return normaliseDataShape(fallback, fallback)
     }
+
     const parsed = JSON.parse(saved)
-    const migrated = mergeSampleHistory(parsed, fallback)
-    if (migrated !== parsed && migrated.sampleHistoryVersion !== parsed.sampleHistoryVersion) {
-      localStorage.setItem(getStorageKey(), JSON.stringify(migrated))
+
+    // Normal email and Google accounts load only their own data.
+    if (!isDemoScope) {
+      return normaliseDataShape(parsed, fallback)
     }
+
+    // Demo accounts receive the fictional sample history.
+    const migrated = mergeSampleHistory(
+      parsed,
+      createInitialData(),
+      { force: true, addMissingProfiles: true }
+    )
+
+    localStorage.setItem(
+      getStorageKey(),
+      JSON.stringify(migrated)
+    )
+
     return migrated
+
   } catch (error) {
     console.error('Could not read local HealthOS data:', error)
-    return normaliseDataShape(fallback, fallback)
+
+    return isDemoScope
+      ? createInitialData()
+      : normaliseDataShape(fallback, fallback)
   }
 }
+
 
 export function saveData(data) {
   try { localStorage.setItem(getStorageKey(), JSON.stringify(data)); return true }
