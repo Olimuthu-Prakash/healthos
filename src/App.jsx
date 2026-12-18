@@ -777,7 +777,7 @@ function App() {
 
   function renderHome() {
     return <>
-      <div className="welcome-row"><div><div className="eyebrow">SATURDAY, {new Intl.DateTimeFormat(language, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).toUpperCase()}</div><h1>Your family’s health, <em>in one place.</em></h1><p>A calmer way to remember visits, reports and the next steps.</p></div><div className="privacy-pill"><ShieldCheck size={15} /> Stored on this device</div></div>
+      <div className="welcome-row"><div><div className="eyebrow">{new Intl.DateTimeFormat(language, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).toUpperCase()}</div><h1>Your family’s health, <em>in one place.</em></h1><p>A calmer way to remember visits, reports and the next steps.</p></div><div className="privacy-pill"><ShieldCheck size={15} /> Stored on this device</div></div>
       <div className="stats-grid">
         <StatCard icon={Users} label="Family profiles" value={data.profiles.length} note="People in your health circle" />
         <StatCard icon={Stethoscope} label="Saved visits" value={data.visits.length} note="Across your family" tone="blue" />
