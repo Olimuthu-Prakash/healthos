@@ -1,0 +1,31 @@
+
+name: Supabase Keep Alive
+
+on:
+  schedule:
+    - cron: '0 1,9,17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Supabase database activity
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_API_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -e
+          echo "Checking HealthOS Supabase..."
+
+          curl --silent --show-error --fail \
+            "${SUPABASE_URL}/rest/v1/healthos_keepalive?select=id" \
+            --header "apikey: ${SUPABASE_API_KEY}" \
+            --header "Accept: application/json"
+
+          echo ""
+          echo "Supabase health check successful."
